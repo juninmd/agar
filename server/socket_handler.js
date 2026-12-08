@@ -37,8 +37,7 @@ export function registerSocketHandlers(io, rateLimiter, config) {
                     socket.leave(existingRoom);
                 }
             }
-            lastMassMap.delete(socket.id);
-
+            // Mass is per-player, so the growth baseline survives a room switch.
             socket.join(roomId);
             console.log(`[NETWORK] Socket ${socket.id} joined room ${roomId}`);
         });

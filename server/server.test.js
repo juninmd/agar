@@ -112,6 +112,34 @@ describe('Server integration tests', () => {
         c2.disconnect();
     });
 
+    it('keeps the mass growth cap when a client switches rooms', async () => {
+        const c1 = createClient();
+        const c2 = createClient();
+        await Promise.all([new Promise((r) => c1.on('connect', r)), new Promise((r) => c2.on('connect', r))]);
+
+        c1.emit('join_room', 'roomMass');
+        c2.emit('join_room', 'roomMass');
+        await new Promise((r) => setTimeout(r, 50));
+
+        c1.emit('player_update', { x: 10, y: 10, mass: 100, color: '#00ffcc' });
+        await new Promise((r) => setTimeout(r, 50));
+
+        // Switching rooms must not reset the anti-cheat baseline: 100 -> 5000 exceeds the 200 gain cap.
+        c1.emit('join_room', 'roomOther');
+        c1.emit('join_room', 'roomMass');
+        await new Promise((r) => setTimeout(r, 50));
+
+        const received = [];
+        c2.on('player_moved', (msg) => received.push(msg));
+        c1.emit('player_update', { x: 10, y: 10, mass: 5000, color: '#00ffcc' });
+        await new Promise((r) => setTimeout(r, 100));
+
+        expect(received.filter((m) => m.mass === 5000)).toHaveLength(0);
+
+        c1.disconnect();
+        c2.disconnect();
+    });
+
     it('enforces room capacity limit', async () => {
         const c1 = createClient();
         const c2 = createClient();

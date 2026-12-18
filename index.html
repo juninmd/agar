@@ -197,18 +197,18 @@
                 </div>
 
                 <h2 class="panel-title">PILOT</h2>
-                <input type="text" id="player-name" placeholder="PROTOCOL ID" maxlength="12">
-                <input type="text" id="room-id" placeholder="ROOM ID (OPTIONAL)" maxlength="12">
+                <input type="text" id="player-name" placeholder="PILOT NAME" maxlength="12" aria-label="Pilot name">
+                <input type="text" id="room-id" placeholder="ROOM ID (OPTIONAL)" maxlength="12" aria-label="Room ID (optional)">
                 <button id="start-btn">EXECUTE BOOT SEQUENCE</button>
                 <button id="database-btn" class="secondary-btn">ACCESS ARCHIVES</button>
             </aside>
             </div>
         </div>
 
-        <div id="database-modal" class="hidden">
+        <div id="database-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="archives-title">
             <div class="modal-content">
-                <button id="close-db-btn">X</button>
-                <h2>SYSTEM ARCHIVES</h2>
+                <button id="close-db-btn" aria-label="Close system archives">X</button>
+                <h2 id="archives-title">SYSTEM ARCHIVES</h2>
 
                 <div class="db-section">
                     <h3>// LORE ARCHIVE</h3>

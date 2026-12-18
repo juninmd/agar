@@ -33,7 +33,7 @@ Play in the browser, no install: pick a protocol, eat data packets, survive the 
 | :---: | :---: | :---: |
 | ![System archives lore database](docs/images/archives.png) | ![Mobile start screen](docs/images/mobile-start.png) | ![Mobile gameplay with the touch joystick and dash button](docs/images/mobile-gameplay.png) |
 
-> Regenerate them with `python3 -m http.server 8000` and `python3 screenshots.py` (needs `pip install playwright`).
+> Regenerate them with `python3 -m http.server 8000` and `python3 screenshots.py` (needs `pip install playwright && playwright install chromium`).
 
 ## 🎮 Controls
 
@@ -81,7 +81,7 @@ The game is plain ES modules served as static files: `index.html` loads `js/main
 2. Run a local web server (e.g., `python3 -m http.server 8000`)
 3. Open `http://localhost:8000` in your browser (add `?skipBoot` to skip the boot sequence).
 
-Run the unit tests and linter with `pnpm install && pnpm test --run && pnpm exec eslint js`.
+Run the unit tests and linter with `pnpm install && pnpm test && pnpm exec eslint js`.
 
 ## 🔧 Configuration
 
@@ -91,16 +91,18 @@ Run the unit tests and linter with `pnpm install && pnpm test --run && pnpm exec
 | `PORT` (env, `server.js`) | Port of the multiplayer relay | Optional, `3000` | `PORT=3000 node server.js` |
 | `CORS_ORIGINS` (env, `server.js`) | Allowed CORS origins (comma-separated or wildcard) | Optional, `*` in dev, strict in prod | `CORS_ORIGINS=https://agar.example.com node server.js` |
 | `MAX_PLAYERS_PER_ROOM` (env, `server.js`) | Maximum players permitted in a single room | Optional, `20` | `MAX_PLAYERS_PER_ROOM=20 node server.js` |
+| `NODE_ENV` (env, `server.js`) | In `production`, disables wildcard CORS unless `CORS_ORIGINS` is set | Optional | `NODE_ENV=production node server.js` |
 
 ## 🧰 Develop
 
 ```bash
 pnpm install                       # install dev dependencies (Vitest, ESLint, jsdom, Express, Socket.io)
-pnpm test --run                    # run the Vitest suites once
-pnpm exec eslint js                # lint the game code
+pnpm test                          # run the Vitest suites once
+pnpm exec eslint js                # lint the game code (read-only; pnpm lint applies --fix)
 python3 -m http.server 8000        # serve the static game at http://localhost:8000
 pnpm start                         # start the multiplayer relay (node server.js) on PORT (default 3000)
-python3 screenshots.py             # regenerate docs/images (needs the server above and playwright)
+pnpm build                         # copy the static site into dist/
+python3 screenshots.py             # regenerate docs/images (needs the server above, playwright + chromium)
 python3 verification/verify_game.py  # Playwright smoke check used by CI (needs the server above)
 ```
 
@@ -117,7 +119,7 @@ python3 verification/verify_game.py  # Playwright smoke check used by CI (needs 
 | [ROADMAP.md](ROADMAP.md) | Development phases and what is done |
 | [LORE.md](LORE.md) | Narrative behind the Recompile Protocol |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development process and code style |
-| [AGENTS.md](AGENTS.md) | AI personas used in development |
+| [AGENTS.md](AGENTS.md) | Repository conventions and AI assistant instructions |
 
 ## 📦 Deployment
 

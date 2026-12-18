@@ -7,18 +7,26 @@ import { Particle } from './particle.js';
 
 export class ParticleSystem {
     constructor(poolSize = 2000) {
-        this.pool = Array(poolSize).fill().map(() => new Particle());
+        this.pool = Array.from({ length: poolSize }, () => new Particle());
         this.activeParticles = [];
+        this._free = [...this.pool];
+        this._recycleIndex = 0;
     }
 
     _getParticle() {
-        for (let i = 0; i < this.pool.length; i++) {
-            if (!this.pool[i].active) {
-                return this.pool[i];
-            }
+        if (this._free.length > 0) {
+            const p = this._free.pop();
+            this.activeParticles.push(p);
+            return p;
         }
-        // If pool is full, just overwrite the first one (oldest) to avoid allocations
-        const p = this.pool[0];
+        if (this.activeParticles.length === 0) {
+            const p = new Particle();
+            this.activeParticles.push(p);
+            return p;
+        }
+        // Pool exhausted: recycle active particles round-robin, already in activeParticles.
+        const p = this.activeParticles[this._recycleIndex];
+        this._recycleIndex = (this._recycleIndex + 1) % this.activeParticles.length;
         p.active = false;
         return p;
     }
@@ -27,7 +35,6 @@ export class ParticleSystem {
         for (let i = 0; i < count; i++) {
             const p = this._getParticle();
             p.init(x, y, color, 5, 30);
-            if (!this.activeParticles.includes(p)) this.activeParticles.push(p);
         }
     }
 
@@ -60,8 +67,6 @@ export class ParticleSystem {
 
             // Vary shapes for a glitched/cyberpunk look
             p.shape = Math.random() > 0.5 ? 'square' : 'line';
-
-            if (!this.activeParticles.includes(p)) this.activeParticles.push(p);
         }
     }
 
@@ -72,7 +77,6 @@ export class ParticleSystem {
             p.init(x, y, color, 8, 15, 2);
             p.shape = 'square';
             p.rotationSpeed = (Math.random() - 0.5) * 1.5; // fast spin
-            if (!this.activeParticles.includes(p)) this.activeParticles.push(p);
         }
     }
 
@@ -81,7 +85,6 @@ export class ParticleSystem {
             const p = this._getParticle();
             const sizeMultiplier = size ? (0.5 + Math.random()) * size / 2 : 1;
             p.init(x, y, color, speed, life, sizeMultiplier);
-            if (!this.activeParticles.includes(p)) this.activeParticles.push(p);
         }
     }
 
@@ -92,9 +95,9 @@ export class ParticleSystem {
             if (p.life <= 0) {
                 p.active = false;
                 // Swap with last element and pop to avoid O(N) splice
-                const last = this.activeParticles[this.activeParticles.length - 1];
-                this.activeParticles[i] = last;
-                this.activeParticles.pop();
+                const last = this.activeParticles.pop();
+                if (i < this.activeParticles.length) this.activeParticles[i] = last;
+                this._free.push(p);
             }
         }
     }

@@ -27,15 +27,24 @@ export class DatabaseUI {
                 if (e.target === this.modal) this.close();
             });
         }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.modal && !this.modal.classList.contains('hidden')) {
+                this.close();
+            }
+        });
     }
 
     open() {
+        if (!this.modal) return;
         this.populateLore();
         this.modal.classList.remove('hidden');
+        this.closeBtn?.focus();
     }
 
     close() {
+        if (!this.modal) return;
         this.modal.classList.add('hidden');
+        this.openBtn?.focus();
     }
 
     populateLore() {

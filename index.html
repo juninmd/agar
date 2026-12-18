@@ -276,13 +276,7 @@
     </div>
 
     <!-- Main Entry Point -->
-    <script src="https://cdn.socket.io/4.8.3/socket.io.esm.min.js" type="module"></script>
-    <script>
-        // Polyfill window.io for ESM script loading style compatibility with older logic
-        import("https://cdn.socket.io/4.8.3/socket.io.esm.min.js").then(({ default: io }) => {
-            window.io = io;
-        }).catch(err => console.warn("Could not load socket.io", err));
-    </script>
+    <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
     <script type="module" src="js/main.js"></script>
 </body>
 </html>

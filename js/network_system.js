@@ -1,6 +1,21 @@
 /**
  * NetworkSystem handles connection to the Socket.io server and manages remote players state.
  */
+
+/**
+ * Resolves the relay URL for the current page.
+ * Static dev serves on :8000 while the relay listens on :3000; served instances share origin.
+ * @param {{protocol: string, hostname: string, port: string, origin: string}} [location]
+ * @returns {string}
+ */
+export function resolveSocketUrl(location = window.location) {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        return 'http://localhost:3000';
+    }
+    const isStaticDev = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8000';
+    return isStaticDev ? `${location.protocol}//${location.hostname}:3000` : location.origin;
+}
+
 export class NetworkSystem {
     constructor() {
         this.socket = null;
@@ -10,13 +25,15 @@ export class NetworkSystem {
     }
 
     /**
-     * Connects to the local server and joins the specified room.
+     * Connects to the relay server and joins the specified room.
      * @param {string} roomId
      */
     connect(roomId) {
         if (!roomId) return;
 
+        this._disconnectSocket();
         this.roomId = roomId;
+        this.otherPlayers.clear();
 
         try {
             // Wait for window.io to be available via script tag
@@ -25,7 +42,7 @@ export class NetworkSystem {
                 return;
             }
 
-            this.socket = window.io("http://localhost:3000");
+            this.socket = window.io(resolveSocketUrl());
 
             this.socket.on('connect', () => {
                 console.log(`[NETWORK] Connected to server, joining room: ${roomId}`);
@@ -54,8 +71,17 @@ export class NetworkSystem {
             });
 
         } catch (e) {
+            this.isConnected = false;
             console.error("[NETWORK] Connection failed", e);
         }
+    }
+
+    _disconnectSocket() {
+        if (this.socket) {
+            this.socket.disconnect();
+            this.socket = null;
+        }
+        this.isConnected = false;
     }
 
     /**

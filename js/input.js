@@ -1,5 +1,13 @@
 import { initTouchListeners } from './input_touch.js';
 
+function isEditableTarget(target) {
+    const tag = target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target?.isContentEditable) return true;
+    const editable = target?.getAttribute?.('contenteditable');
+    return editable === '' || editable === 'true' || editable === 'plaintext-only';
+}
+
 /**
  * Handles user input via mouse, keyboard, and touch.
  */
@@ -52,6 +60,7 @@ export class InputHandler {
         // Keyboard (Dash and Ability)
 
         window.addEventListener('keydown', (e) => {
+            if (isEditableTarget(e.target)) return;
             if (e.code === 'Space') {
                 if (this.onDash) this.onDash();
             }
